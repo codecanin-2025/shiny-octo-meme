@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="UTF-8">
+  <title>Quiz Verdader/Fals</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      margin: 0;
+      padding: 0;
+      background-color: #e6f4ea; /* verd suau i uniforme */
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      min-height: 100vh;
+      padding: 40px 20px;
+    }
+
+    h1 {
+      color: #2e7d32;
+      font-size: 32px;
+      margin-bottom: 40px;
+      background-color: #d0e8d0;
+      padding: 12px 24px;
+      border-radius: 12px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+
+    .pregunta {
+      background-color: #ffffff;
+      padding: 25px;
+      border-radius: 12px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+      max-width: 600px;
+      width: 100%;
+      margin-bottom: 20px;
+    }
+
+    .boton {
+      margin: 10px;
+      padding: 12px 24px;
+      font-size: 18px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .boton:hover {
+      transform: scale(1.05);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+
+    .v {
+      background-color: #388e3c;
+      color: white;
+    }
+
+    .f {
+      background-color: #d32f2f;
+      color: white;
+    }
+
+    #feedback {
+      margin-top: 15px;
+      font-weight: bold;
+      font-size: 18px;
+      background-color: #d0e8d0;
+      padding: 10px;
+      border-radius: 8px;
+    }
+
+    #seguent, #reiniciar {
+      margin-top: 20px;
+      padding: 10px 20px;
+      font-size: 18px;
+      border: none;
+      border-radius: 8px;
+      background-color: #1976d2;
+      color: white;
+      cursor: pointer;
+      display: none;
+      transition: background-color 0.3s ease;
+    }
+
+    #seguent:hover, #reiniciar:hover {
+      background-color: #1565c0;
+    }
+
+    #resultatFinal {
+      margin-top: 30px;
+      font-weight: bold;
+      font-size: 20px;
+      color: #2e7d32;
+      background-color: #d0e8d0;
+      padding: 15px;
+      border-radius: 12px;
+    }
+
+    .animacio {
+      font-size: 40px;
+      margin-top: 20px;
+      animation: saltar 1s ease-in-out infinite;
+    }
+
+    @keyframes saltar {
+      0% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+      100% { transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <h1>TEMA 8: LES GRAMÍNIES </h1>
+
+  <div id="quiz"></div>
+  <div id="feedback"></div>
+  <button id="seguent" onclick="mostrarSeguent()">Següent</button>
+  <div id="resultatFinal"></div>
+  <div id="animacioFinal" class="animacio"></div>
+  <button id="reiniciar" onclick="reiniciarQuiz()">Torna a començar</button>
+
+  <script>
+    const preguntes = [
+{ text: "1.	Les gramínies són considerades angiospermes i dicotiledònies", correcta: "F" },
+{ text: "2.	Hi trobem una arrel articulada, per tant, no trobem una arrel principal.", correcta: "V" },
+{ text: "3.	Les fulles tenen aspecte de mata, i tenen diverses unitats anomenades fillols", correcta: "V" },
+{ text: "4.	Els fillols són autònoms", correcta: "F" },
+{ text: "5.	Considerem que els fillols són independents perquè cada unitat dona lloc a una espiga amb arrels diferenciades. ", correcta: "F" },
+{ text: "6.	El port de la planta pot ser erecte, semi-erecte o ajagut.", correcta: "V" },
+{ text: "7.	El tall està format per nusos i entrenusos. ", correcta: "V" },
+{ text: "8.	Els nusos són els llocs on s’adhereix la fulla, i els entrenusos és l’espai entre dos nusos. ", correcta: "V" },
+{ text: "9.	El blat sempre té 3 nusos.", correcta: "F" },
+{ text: "10.	Els talls dels cereals d’hivern reben el nom de canya perquè són buits. ", correcta: "V" },
+{ text: "11.	Els cereals d’estiu tenen el tall ple de substàncies de reserva", correcta: "V" },
+{ text: "12.	Com a exemple de cereal d’estiu trobem la melca o el blat de moro", correcta: "V" },
+{ text: "13.	La beina és l’estructura que s’adhereix al tall i el cobreix", correcta: "V" },
+{ text: "14.	Totes les gramínies tenen aurícules. ", correcta: "F" },
+{ text: "15.	El blat té la lígula dentada. ", correcta: "F" },
+{ text: "16.	El blat té la lígula ciliada, la beina llisa i les aurícules mitjanes", correcta: "V" },
+{ text: "17.	L’ordi té la lígula serrada i les aurícules llargues", correcta: "F" },
+{ text: "18.	La civada no té aurícules. ", correcta: "V" },
+{ text: "19.	Les gramínies necessiten els insectes per ser pol·linitzades, per tant, són anemòfiles. ", correcta: "F" },
+{ text: "20.	Les flors de les gramínies es caracteritzen per ser acolorides i cridaneres.", correcta: "F" },
+{ text: "21.	Podem trobar tant flors soles com en inflorescències. ", correcta: "F" },
+{ text: "22.	Les inflorescències poden ser en espiga o en panícula. ", correcta: "V" },
+{ text: "23.	En les espigues la flor s’uneix a l’eix de l’inflorescència, anomenat raquis, sense cap peu.", correcta: "V" },
+{ text: "24.	Les espiguetes són les unitats de la inflorescència formades per una o vàries flors", correcta: "V" },
+{ text: "25.	A les panícules tampoc trobem peu. ", correcta: "F" },
+{ text: "26.	L’androceu és l’aparell femení i el gineceu és el masculí. ", correcta: "F" },
+{ text: "27.	Les glumel·les protegeixen les flors. ", correcta: "F" },
+{ text: "28.	En gramínies parlem de fruit cariòpside", correcta: "V" },
+{ text: "29.	Aquest fruit prové d’un ovari amb més d’un òvul. ", correcta: "F" },
+{ text: "30.	La paret de la llavor i el fruit estan soldades", correcta: "V" },
+{ text: "31.	El nom que se li dona a la paret és pericardi", correcta: "V" },
+{ text: "32.	La llavor s’anomena testa.", correcta: "V" },
+{ text: "33.	El període reproductor inicia quan inicia la floració", correcta: "V" },
+{ text: "34.	El període vegetatiu té tres parts: La germinació, el filloleig i el canoneig", correcta: "F" },
+{ text: "35.	A la fase de germinació la llavor absorbeix aigua i es torna humida", correcta: "V" },
+{ text: "36.	Durant la germinació no hi ha activitat enzimàtica", correcta: "F" },
+{ text: "37.	El coleòptil i coleorriza donen lloc a la part aèria de la planta", correcta: "V" },
+{ text: "38.	La fase de germinació depèn de la qualitat de la llavor, si aquesta té més de 2 anys la seva qualitat augmenta. ", correcta: "F" },
+{ text: "39.	La fase del període de germinació acaba quan el coleòptil arriba a la superfície i veu a llum. ", correcta: "V" },
+{ text: "40.	La fase de desenvolupament comença quan començen a aparèixer les fulles en el coleòptil", correcta: "V" },
+{ text: "41.	La fase de desenvolupament acaba quan ja s’ha format una fulla. ", correcta: "F" },
+{ text: "42.	La fase de filloleig comença quan apareixen els fillols que donaran lloc a les espigues", correcta: "V" },
+{ text: "43.	Depèn de la finalitat del cultiu la quantitat d’espigues que voldrem. ", correcta: "V" },
+{ text: "44.	Ens interessa tenir moltes espigues si volem cereals. ", correcta: "F" },
+{ text: "45.	L’arròs té menys fillols que el blat", correcta: "F" },
+{ text: "46.	El sègol és el segon amb més fillols. ", correcta: "V" },
+{ text: "47.	En el període reproductiu trobem dues fases: canoneig i espigueig. ", correcta: "V" },
+{ text: "48.	A la fase de canoneig apareixen nous nusos. ", correcta: "F" },
+{ text: "49.	A la fase d’espigueig surten flors i espigues i es fecunden. ", correcta: "V" },
+{ text: "50.	Les altes Tº afecten a la formació de les flors. ", correcta: "V" },
+{ text: "51.	En la fase de multiplicació intensa, dins del període reproductiu, trobem un gra verd. ", correcta: "F" },
+{ text: "52.	El millor moment per ensilar blat de moro és la fase d’enriquiment en glúcids i proteïnes, la segona del període de maduració", correcta: "V" },
+{ text: "53.	S’anomena gra vitri el gra que té un 14% d’aigua", correcta: "V" },
+{ text: "54.	Trobem només grans vestits a les gramínies.", correcta: "F" },
+{ text: "55.	Un exemple de gra nu és el blat i el sègol, que han perdut les glumel·les. ", correcta: "V" },
+{ text: "56.	L’ordi, la civada i el blat de moro són grans vestits", correcta: "F" },
+{ text: "57.	Els grans tenen un 50% d’hidrats de carboni. ", correcta: "F" },
+{ text: "58.	L’hidrat de carboni més important és el midó, i correspon a l’endosperma. ", correcta: "V" },
+{ text: "59.	La melsa és el gra que més sucres lliures té. ", correcta: "V" },
+{ text: "60.	La quantitat de proteïna depèn exclusivament del tipus de sòl. ", correcta: "F" },
+{ text: "61.	De proteïnes insolubles podem trobar les albúmines i les prolamines. ", correcta: "F" },
+{ text: "62.	Els cereals tenen dèficit tant en lisina com en metionina", correcta: "F" },
+{ text: "63.	Tenen molt poc greix. ", correcta: "V" },
+{ text: "64.	El blat té molta proteïna, però el triticale en té més", correcta: "V" },
+{ text: "65.	El salvat de l’arròs és el pericarpi i la testa. ", correcta: "V" }
+    ];
+
+    let index = 0;
+    let encerts = 0;
+
+    function mostrarPregunta() {
+      const p = preguntes[index];
+      document.getElementById("quiz").innerHTML = `
+        <div class="pregunta">
+          <p>${p.text}</p>
+          <button class="boton v" onclick="respon('V')">Verdader</button>
+          <button class="boton f" onclick="respon('F')">Fals</button>
+        </div>
+      `;
+      document.getElementById("feedback").textContent = "";
+      document.getElementById("seguent").style.display = "none";
+      document.getElementById("reiniciar").style.display = "none";
+      document.getElementById("animacioFinal").textContent = "";
+    }
+
+    function respon(respostaUsuari) {
+      const correcta = preguntes[index].correcta;
+      const feedback = document.getElementById("feedback");
+
+      if (respostaUsuari === correcta) {
+        encerts++;
+        feedback.textContent = "✅ Correcte!";
+        feedback.style.color = "#388e3c";
+      } else {
+        feedback.textContent = `❌ Incorrecte. La resposta correcta és '${correcta}'.`;
+        feedback.style.color = "#d32f2f";
+      }
+
+      document.getElementById("seguent").style.display = "inline-block";
+      const botons = document.querySelectorAll(".boton");
+      botons.forEach(btn => btn.disabled = true);
+    }
+
+    function mostrarSeguent() {
+      index++;
+      if (index < preguntes.length) {
+        mostrarPregunta();
+      } else {
+        const percentatge = Math.round((encerts / preguntes.length) * 100);
+        document.getElementById("quiz").innerHTML = "";
+        document.getElementById("feedback").textContent = "";
+        document.getElementById("seguent").style.display = "none";
+        document.getElementById("resultatFinal").innerHTML = `
+          Has encertat ${encerts} de ${preguntes.length} preguntes. 🎯<br>
+          Percentatge d'encerts: ${percentatge}%
+        `;
+
+        const animacio = document.getElementById("animacioFinal");
+        if (percentatge >= 50) {
+          animacio.textContent = "🎉🎊👏 Bravo!";
+        } else {
+          animacio.textContent = "😢😞💔 Ànims!";
+        }
+
+        document.getElementById("reiniciar").style.display = "inline-block";
+      }
+    }
+
+    function reiniciarQuiz() {
+      index = 0;
+      encerts = 0;
+      document.getElementById("resultatFinal").innerHTML = "";
+      document.getElementById("animacioFinal").textContent = "";
+      mostrarPregunta();
+    }
+
+    mostrarPregunta();
+  </script>
+</body>
+</html>
